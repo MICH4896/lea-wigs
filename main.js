@@ -29,7 +29,8 @@ gsap.from('.s3',{yPercent:16,ease:'none',scrollTrigger:{trigger:'.s3',start:'top
 // שלב העיצוב: חלון קטן בשחור נפתח לכל המסך, ואז הקופסה נפתחת
 const p={f:0};let tl=gsap.timeline();
 tl.fromTo('.fr',{clipPath:mob?'inset(30% 16% 30% 16%)':'inset(27% 30% 27% 30%)'},{clipPath:'inset(0% 0% 0% 0%)',duration:.8,ease:'power2.inOut'},.12).to('.film h2',{color:'#5A1226',duration:.12},.62).to('.film h2',{autoAlpha:0,duration:.25},.95)
-.to(p,{f:N-1,duration:2.7,ease:'none',onUpdate:()=>{pos=p.f;paint()}},.55).to({},{duration:.25});pin('.film',3.6,tl);
+.to(p,{f:N-1,duration:2.7,ease:'none'},.55).to({},{duration:.25});pin('.film',3.6,tl);
+gsap.ticker.add(()=>{if(p.f!==pos){pos=p.f;paint()}});
 // ציור הקווים
 $$('.draw path').forEach(q=>{gsap.set(q,{strokeDasharray:1,strokeDashoffset:1,fillOpacity:0,strokeWidth:3});gsap.timeline({scrollTrigger:{trigger:q.closest('svg'),start:'top 92%'}}).to(q,{strokeDashoffset:0,duration:2,ease:'power1.inOut'}).to(q,{fillOpacity:1,strokeWidth:.8,duration:1},'-=.9')});
 $$('.tbl figure').forEach(f=>gsap.fromTo(f,{yPercent:-f.dataset.p*1.4},{yPercent:+f.dataset.p,ease:'none',scrollTrigger:{trigger:'.tbl',start:'top bottom',end:'bottom top',scrub:.6}}));
