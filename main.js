@@ -13,10 +13,12 @@ ScrollTrigger.create({trigger:'.mood',start:'top 60%',end:'max',endTrigger:'.gv'
 // הסרט: תמונות נטענות מראש, ומצוירות לפי הגלילה כדי שהתנועה תהיה רכה
 const cv=$('.fr canvas'),cx=cv.getContext('2d'),tall=innerHeight>innerWidth*1.05,N=tall?59:79,K=tall?'m':'d',F=[];let pos=0;
 const paint=()=>{const w=cv.width,h=cv.height,put=m=>{if(!m||!m.naturalWidth)return;const s=Math.max(w/m.naturalWidth,h/m.naturalHeight),W=m.naturalWidth*s,H=m.naturalHeight*s;cx.drawImage(m,(w-W)/2,(h-H)/2,W,H)};
-  let i=Math.round(pos);while(i>0&&!(F[i]&&F[i].naturalWidth))i--;put(F[i])};
+  const c=Math.round(pos),ok=i=>F[i]&&F[i].complete&&F[i].naturalWidth;for(let k=0;k<N;k++){if(ok(c-k))return put(F[c-k]);if(ok(c+k))return put(F[c+k])}};
 const fit=()=>{const d=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*d;cv.height=innerHeight*d;paint()};
-const load=()=>{for(let i=0;i<N;i++){const m=new Image;m.onload=()=>{if(Math.abs(i-pos)<2||calm)paint()};m.src=`film/${K}${String(i).padStart(2,'0')}.webp`;F[i]=m}};
-if(calm)pos=0;fit();addEventListener('resize',fit);if(document.readyState==='complete')load();else addEventListener('load',load);
+// קודם מדגם מכל הסרט, אחר כך השלמות, כדי שגם ברשת איטית תמיד יהיה מה לראות
+const get=i=>new Promise(r=>{const m=new Image;m.onload=()=>{paint();r()};m.onerror=r;m.src=`film/${K}${String(i).padStart(2,'0')}.webp`;F[i]=m});
+const load=async()=>{await get(0);if(calm)return;const o=[];for(const s of[8,4,2,1])for(let i=0;i<N;i+=s)if(i&&!o.includes(i))o.push(i);const go=async()=>{while(o.length)await get(o.shift())};for(let k=0;k<6;k++)go()};
+if(calm)pos=0;fit();addEventListener('resize',fit);load();
 if(calm){btn.forEach((b,i)=>b.onclick=()=>wig(i))}else{
 const pin=(t,len,tl)=>ScrollTrigger.create({trigger:t+' .pin',start:'top top',end:()=>'+='+innerHeight*len,pin:true,scrub:.7,animation:tl,invalidateOnRefresh:true,anticipatePin:1});
 const mob=innerWidth<=900;
